@@ -1,0 +1,6 @@
+MCP Logs/
+slprj/
+*.slxc
+*.asv
+.DS_Store
+*_before_noise.slx
