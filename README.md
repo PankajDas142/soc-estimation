@@ -18,6 +18,8 @@ Values are in percentage points of SOC. The filters start at 80% SOC while the c
 
 ![SOC estimation error](report_assets/soc_error.png)
 
+The EKF and UKF lines overlap because their errors are almost identical. The UKF is drawn dashed on top of the EKF.
+
 ## Files
 
 | File | Description |
@@ -48,6 +50,25 @@ xlabel('Time (s)'); ylabel('SOC')
 ```
 
 This runs one 30 min load cycle. Parameters are stored in the model workspace.
+
+To run the 4 h case, which repeats the load cycle eight times:
+
+```matlab
+base = [0 3; 600 0; 900 -1.5; 1500 0];
+profile = [];
+for c = 0:7
+    profile = [profile; base(:,1) + 1800*c, base(:,2)];
+end
+profile = [profile; 14400 0];
+
+mdl = 'soc_coulomb_counting_battery';
+in = Simulink.SimulationInput(mdl);
+in = in.setVariable('I_profile', profile, 'Workspace', mdl);
+in = in.setModelParameter('StopTime', '14400');
+out = sim(in);
+```
+
+Then plot `out.yout` in the same way as above.
 
 ## Limitations
 
